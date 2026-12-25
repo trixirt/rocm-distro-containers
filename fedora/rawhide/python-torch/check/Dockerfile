@@ -1,25 +1,8 @@
-FROM fedora:rawhide
+# Thin check test image. `check` is a legacy duplicate of the nn family (its old
+# test.sh cd'd to test/nn and ran bare pytest). Reuses the shared
+# torch-test-base; check/run.sh builds the base if needed.
+FROM torch-test-base
 
-RUN dnf update -y
+COPY test.sh /
 
-RUN dnf install -y \
- gcc-c++ \
- python3-torch \
- python3-expecttest \
- python3-psutil \
- python3-triton \
- pytest \
- rpm-build \
- rocminfo
-
-RUN dnf download --source \
- python3-torch
-
-RUN rpm -ihv --nosignature python-torch*.src.rpm
-RUN dnf -y builddep ~/rpmbuild/SPECS/python-torch.spec
-RUN rpmbuild -bp ~/rpmbuild/SPECS/python-torch.spec
-
-COPY test.sh test.sh
-
-
-CMD ["bash", "test.sh" ]
+CMD ["/test.sh"]
